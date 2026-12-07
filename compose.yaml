@@ -1,0 +1,53 @@
+name: lukin-lab2
+
+x-app: &app
+  build: .
+  depends_on:
+    rabbitmq:
+      condition: service_healthy
+
+x-app-environment: &app-environment
+  AMQP_URL: amqp://lab2:lab2-local@rabbitmq:5672/%2F
+
+services:
+  rabbitmq:
+    image: rabbitmq:4.4.1-management
+    hostname: rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: lab2
+      RABBITMQ_DEFAULT_PASS: lab2-local
+    ports:
+      - "127.0.0.1:15672:15672"
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_port_connectivity"]
+      interval: 5s
+      timeout: 10s
+      retries: 12
+
+  gateway:
+    <<: *app
+    environment: *app-environment
+    ports:
+      - "127.0.0.1:8080:8080"
+
+  requests:
+    <<: *app
+    environment:
+      <<: *app-environment
+      REQUESTS_DB: /data/requests.sqlite3
+    command: ["python", "requests_service.py"]
+    restart: on-failure
+    volumes:
+      - requests-data:/data
+
+  equipment:
+    <<: *app
+    environment: *app-environment
+    command: ["python", "equipment_service.py"]
+    restart: on-failure
+
+volumes:
+  rabbitmq-data:
+  requests-data:
