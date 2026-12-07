@@ -1,0 +1,4 @@
+# Используем конкретный файл релиза с проверкой контрольной суммы
+--no-index
+pika @ https://files.pythonhosted.org/packages/dd/6a/1adfa61c61f425f2192409c69ea1c4ecc5470f42fa453ff3f57d713a7a9b/pika-1.5.1-py3-none-any.whl \
+    --hash=sha256:251ec51a8064edeac1c41e549355774beb8cc9662b646e7a87b1794fda0a47ce
